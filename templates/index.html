@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceVision | AI Computer Vision Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-icon">F</span><span><b>FaceVision</b><small>AI VISION STUDIO</small></span></a>
+    <div class="nav-label">MENU UTAMA</div>
+    <button class="nav active" data-page="dashboard"><span>▦</span> Dashboard</button>
+    <button class="nav" data-page="live"><span>◉</span> Live Detection</button>
+    <button class="nav" data-page="analytics"><span>▥</span> Analytics</button>
+    <button class="nav" data-page="history"><span>◷</span> Riwayat</button>
+    <div class="sidebar-bottom"><span class="online-dot"></span><div><b>System ready</b><small>MediaPipe + JavaScript</small></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="kicker">COMPUTER VISION PLATFORM</div><h1 id="page-title">Dashboard</h1><p class="muted">Pemantauan visual real-time melalui kamera.</p></div>
+      <div class="engine-pill"><i></i><span id="engine-status">ENGINE READY</span></div>
+    </header>
+
+    <section class="page active" id="page-dashboard">
+      <div class="stats">
+        <article class="stat"><span>Status Kamera</span><b id="camera-stat">OFFLINE</b><small id="camera-sub">Belum diaktifkan</small></article>
+        <article class="stat"><span>Wajah Terdeteksi</span><b id="face-stat">0</b><small>Jumlah wajah pada frame</small></article>
+        <article class="stat"><span>Tangan Terdeteksi</span><b id="hand-stat">0</b><small>Jumlah tangan pada frame</small></article>
+        <article class="stat"><span>Objek Terdeteksi</span><b id="object-stat">0</b><small>Hasil object detector</small></article>
+      </div>
+      <div class="grid-main">
+        <section class="panel camera-panel" id="camera-panel">
+          <div class="panel-head"><div><div class="kicker">LIVE MONITOR</div><h2>Camera Preview</h2></div><span class="live-tag">● LIVE</span></div>
+          <div class="camera-stage">
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="overlay"></canvas>
+            <div id="placeholder" class="placeholder"><div class="camera-symbol">◎</div><b>Kamera belum aktif</b><small>Tekan “Mulai Kamera” untuk menjalankan analisis.</small></div>
+            <div class="camera-watermark">FACEVISION · REAL-TIME ANALYSIS</div>
+          </div>
+          <div class="controls">
+            <button class="btn primary" id="start">▶ Mulai Kamera</button>
+            <button class="btn" id="stop" disabled>■ Hentikan</button>
+            <button class="btn" id="snapshot" disabled>▣ Screenshot</button>
+            <button class="btn" id="record" disabled>● Rekam</button>
+            <button class="btn danger hidden" id="stop-record" disabled>■ Stop Rekam</button>
+          </div>
+          <p class="notice" id="notice">Izinkan akses kamera ketika browser meminta izin. Model AI dimuat dari internet saat pertama digunakan.</p>
+        </section>
+        <section class="panel">
+          <div class="kicker">DETECTION MODULES</div><h2>Kontrol Deteksi</h2>
+          <p class="muted small">Aktifkan modul sesuai kebutuhan. Proses berjalan di browser.</p>
+          <div class="module-list">
+            <label class="module"><span><b>Face & Landmark</b><small>Wajah, mesh, dan titik wajah</small></span><input type="checkbox" id="face-toggle" checked><i></i></label>
+            <label class="module"><span><b>Expression Analysis</b><small>Blendshape ekspresi wajah</small></span><input type="checkbox" id="expression-toggle" checked><i></i></label>
+            <label class="module"><span><b>Head Pose & Eye Gaze</b><small>Estimasi arah kepala dan pandangan</small></span><input type="checkbox" id="pose-toggle" checked><i></i></label>
+            <label class="module"><span><b>Hand Detection</b><small>Landmark dan koneksi tangan</small></span><input type="checkbox" id="hand-toggle" checked><i></i></label>
+            <label class="module"><span><b>Body Pose</b><small>Landmark tubuh</small></span><input type="checkbox" id="body-toggle"><i></i></label>
+            <label class="module"><span><b>Object Detection</b><small>Objek umum dengan model COCO</small></span><input type="checkbox" id="object-toggle" checked><i></i></label>
+          </div>
+          <div class="detail-box"><div class="kicker">CURRENT ANALYSIS</div><div class="detail-line"><span>Ekspresi dominan</span><b id="expression-value">—</b></div><div class="detail-line"><span>Arah kepala</span><b id="head-value">—</b></div><div class="detail-line"><span>Estimasi pandangan</span><b id="gaze-value">—</b></div><div class="detail-line"><span>Jumlah orang</span><b id="people-value">0</b></div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="page" id="page-live">
+      <div class="panel">
+        <div class="kicker">LIVE DETECTION</div><h2>Ringkasan hasil deteksi</h2>
+        <div class="result-grid">
+          <div class="result"><span>Landmark wajah</span><b id="face-landmarks">0</b></div>
+          <div class="result"><span>Landmark tangan</span><b id="hand-landmarks">0</b></div>
+          <div class="result"><span>Landmark tubuh</span><b id="body-landmarks">0</b></div>
+          <div class="result"><span>FPS perkiraan</span><b id="fps">0</b></div>
+        </div>
+        <p class="muted small">Catatan: head pose dan eye gaze merupakan estimasi geometris sederhana, bukan pengukuran medis atau sistem biometrik.</p>
+      </div>
+      <div class="panel"><div class="kicker">OBJECTS IN FRAME</div><h2>Daftar objek</h2><div id="object-list" class="object-list">Belum ada hasil. Aktifkan kamera dan Object Detection.</div></div>
+    </section>
+
+    <section class="page" id="page-analytics">
+      <div class="panel"><div class="kicker">SESSION ANALYTICS</div><h2>Statistik sesi saat ini</h2><div class="chart-wrap"><canvas id="analytics-chart"></canvas></div><p class="muted small">Grafik memperlihatkan jumlah wajah, tangan, dan objek pada sampel frame selama sesi aktif.</p></div>
+      <div class="stats"><article class="stat"><span>Total sampel</span><b id="samples">0</b><small>Frame analisis</small></article><article class="stat"><span>Wajah maksimum</span><b id="max-faces">0</b><small>Dalam sesi ini</small></article><article class="stat"><span>Objek maksimum</span><b id="max-objects">0</b><small>Dalam satu frame</small></article><article class="stat"><span>Durasi sesi</span><b id="duration">00:00</b><small>Sejak kamera aktif</small></article></div>
+      </section>
+
+    <section class="page" id="page-history">
+      <div class="panel"><div class="panel-head"><div><div class="kicker">LOCAL ACTIVITY LOG</div><h2>Riwayat aktivitas</h2></div><button class="btn" id="clear-history">Hapus Riwayat</button></div><div id="history-list" class="history-list">Belum ada aktivitas.</div><p class="muted small">Riwayat disimpan secara lokal di browser (localStorage), bukan di server.</p></div>
+    </section>
+    <footer>FaceVision · Flask · MediaPipe Tasks Vision · TensorFlow.js COCO-SSD</footer>
+  </main>
+</div>
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
